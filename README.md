@@ -19,7 +19,7 @@ Include `<ESPBasics.h>` for everything, or include only the modules you need to 
 
 ## Supported Targets
 
-- **ESP32 family (`arduino-esp32` 3.x):** ESP32, ESP32-S2, ESP32-S3, ESP32-C3, ESP32-C6 (ESP32-H2 compiles all non-WiFi modules via `ESP_BASICS_HAS_WIFI`)
+- **ESP32 family (`arduino-esp32` 3.x / 4.x):** ESP32, ESP32-S2, ESP32-S3, ESP32-C3, ESP32-C6 (ESP32-H2 compiles all non-WiFi modules via `ESP_BASICS_HAS_WIFI`)
 - **ESP8266 (`esp8266` 3.x):** NodeMCU, Wemos D1 mini, ESP-12E/F, etc.
 
 ## Installation
@@ -59,6 +59,7 @@ void loop() {
 
 - **Captive Portal:** Runs `WIFI_AP` only while active so phones stay connected without channel hopping. If saved credentials exist and `portalTimeoutMs` (default `180000` ms, `0` = stay open) expires, it retries STA automatically.
 - **ESP8266 `LittleFS`:** `ESPBasicsStorage::begin(ns, autoFormat)` defaults `autoFormat` to `false` so existing user files on `LittleFS` are never silently wiped.
+- **Name length limits:** Keep storage namespaces ≤ 12 chars on ESP8266 (`LittleFS` filename limit) and ≤ 15 chars on ESP32 (`Preferences` NVS limit). Keep `addParam` keys ≤ 13 chars because `ESPBasicsWiFi` stores them with a `p_` prefix.
 
 ## License
 

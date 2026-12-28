@@ -9,6 +9,8 @@ void ESPBasicsButton::begin() {
   _lastRaw = raw;
   _stableState = raw;
   _lastChangeMs = millis();
+  _pressStartMs = _lastChangeMs;
+  _longFired = raw;
 }
 
 bool ESPBasicsButton::readRaw() const {

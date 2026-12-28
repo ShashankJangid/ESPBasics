@@ -21,6 +21,7 @@ public:
 private:
   bool _started = false;
   bool _uploadOk = false;
+  bool _updateStarted = false;
   String _webUser;
   String _webPass;
   std::function<void(uint8_t)> _onProgress;

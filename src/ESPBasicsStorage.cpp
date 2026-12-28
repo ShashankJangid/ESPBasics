@@ -3,7 +3,6 @@
 
 #if ESP_BASICS_ESP8266
   #include <LittleFS.h>
-  #include <math.h>
   #include <stdlib.h>
 
 namespace {
@@ -62,6 +61,9 @@ bool ESPBasicsStorage::begin(const char* ns, bool autoFormat) {
 
 #if ESP_BASICS_ESP32
   (void)autoFormat;
+  if (strlen(ns) > 15) {
+    ESPBasicsLog::warn("Storage", "NVS namespace > 15 chars: %s", ns);
+  }
   _open = _prefs.begin(ns, false);
   if (!_open) {
     ESPBasicsLog::error("Storage", "Failed to open NVS namespace: %s", ns);
@@ -79,7 +81,11 @@ bool ESPBasicsStorage::begin(const char* ns, bool autoFormat) {
       return false;
     }
   }
-  _path = "/espbasics_" + sanitizeNs(ns) + ".cfg";
+  String cleanNs = sanitizeNs(ns);
+  if (cleanNs.length() > 12) {
+    ESPBasicsLog::warn("Storage", "Namespace > 12 chars may fail on LittleFS: %s", cleanNs.c_str());
+  }
+  _path = "/espbasics_" + cleanNs + ".cfg";
   _entries.clear();
   if (!loadFile()) {
     return false;
@@ -131,12 +137,20 @@ bool ESPBasicsStorage::setString(const char* key, const String& value) {
 #else
   String k(key);
   int idx = findIndex(k);
-  if (idx >= 0) {
+  bool hadPrev = idx >= 0;
+  String prevVal;
+  if (hadPrev) {
+    prevVal = _entries[idx].second;
     _entries[idx].second = value;
   } else {
     _entries.push_back(std::make_pair(k, value));
   }
-  return saveFile();
+  if (!saveFile()) {
+    if (hadPrev) _entries[idx].second = prevVal;
+    else _entries.pop_back();
+    return false;
+  }
+  return true;
 #endif
 }
 
@@ -204,8 +218,13 @@ bool ESPBasicsStorage::remove(const char* key) {
 #else
   int idx = findIndex(key);
   if (idx < 0) return false;
+  auto backup = _entries[idx];
   _entries.erase(_entries.begin() + idx);
-  return saveFile();
+  if (!saveFile()) {
+    _entries.insert(_entries.begin() + idx, backup);
+    return false;
+  }
+  return true;
 #endif
 }
 
@@ -263,15 +282,27 @@ bool ESPBasicsStorage::saveFile() const {
     return false;
   }
 
+  bool ok = true;
   for (size_t i = 0; i < _entries.size(); ++i) {
-    f.print(escapeField(_entries[i].first));
-    f.print('=');
-    f.print(escapeField(_entries[i].second));
-    f.print('\n');
+    String line = escapeField(_entries[i].first) + "=" + escapeField(_entries[i].second) + "\n";
+    if (f.print(line) != line.length() || f.getWriteError()) {
+      ok = false;
+      break;
+    }
   }
   f.close();
 
-  if (LittleFS.exists(_path)) LittleFS.remove(_path);
-  return LittleFS.rename(tmp, _path);
+  if (!ok) {
+    LittleFS.remove(tmp);
+    ESPBasicsLog::error("Storage", "Write error on %s", tmp.c_str());
+    return false;
+  }
+
+  if (!LittleFS.rename(tmp, _path)) {
+    LittleFS.remove(tmp);
+    ESPBasicsLog::error("Storage", "Rename failed for %s", _path.c_str());
+    return false;
+  }
+  return true;
 }
 #endif

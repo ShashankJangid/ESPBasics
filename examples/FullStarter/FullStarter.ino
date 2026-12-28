@@ -33,13 +33,24 @@ void startServices() {
   led.blink(100, 1900);
 }
 
+void stopServices() {
+  if (!servicesReady) return;
+  server.stop();
+  servicesReady = false;
+}
+
 void setup() {
   Serial.begin(115200);
   led.begin();
-  store.begin("starter", false);
+  if (store.begin("starter", false)) {
+    int32_t boots = store.getInt("boots", 0) + 1;
+    store.setInt("boots", boots);
+    ESPBasicsLog::info("APP", "Boot #%ld", static_cast<long>(boots));
+  }
 
   wifi.addParam("node", "Node Name", "sensor-1");
   wifi.onConnect(startServices);
+  wifi.onDisconnect(stopServices);
   wifi.begin("ESPBasics-Setup");
 
   timer.every(10000, []() {
@@ -53,7 +64,7 @@ void loop() {
   wifi.loop();
   timer.update();
   led.update();
-  if (servicesReady) {
+  if (servicesReady && !wifi.isPortalActive()) {
     ota.loop();
     server.handleClient();
   }

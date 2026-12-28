@@ -17,10 +17,10 @@ void setLevel(ESPBasicsLogLevel level);
 ESPBasicsLogLevel getLevel();
 void setShowTimestamp(bool enabled);
 
-void error(const char* tag, const char* fmt, ...);
-void warn(const char* tag, const char* fmt, ...);
-void info(const char* tag, const char* fmt, ...);
-void debug(const char* tag, const char* fmt, ...);
+void error(const char* tag, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
+void warn(const char* tag, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
+void info(const char* tag, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
+void debug(const char* tag, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
 }
 
 #endif

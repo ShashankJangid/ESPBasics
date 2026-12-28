@@ -18,7 +18,7 @@ const char* levelLabel(ESPBasicsLogLevel level) {
 }
 
 void writeLog(ESPBasicsLogLevel level, const char* tag, const char* fmt, va_list args) {
-  if (!g_out || static_cast<uint8_t>(level) > static_cast<uint8_t>(g_level)) {
+  if (!g_out || !fmt || static_cast<uint8_t>(level) > static_cast<uint8_t>(g_level)) {
     return;
   }
 

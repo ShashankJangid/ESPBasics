@@ -14,15 +14,22 @@ void startServer() {
   serverStarted = true;
 }
 
+void stopServer() {
+  if (!serverStarted) return;
+  server.stop();
+  serverStarted = false;
+}
+
 void setup() {
   Serial.begin(115200);
   wifi.onConnect(startServer);
+  wifi.onDisconnect(stopServer);
   wifi.begin("ESPBasics-OTA");
 }
 
 void loop() {
   wifi.loop();
-  if (serverStarted) {
+  if (serverStarted && !wifi.isPortalActive()) {
     ota.loop();
     server.handleClient();
   }

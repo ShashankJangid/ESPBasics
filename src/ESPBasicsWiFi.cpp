@@ -113,7 +113,7 @@ bool ESPBasicsWiFi::begin(const char* apName, const char* apPassword) {
   } else {
     startPortal();
   }
-  return _state == State::CONNECTED;
+  return _state != State::IDLE;
 }
 
 bool ESPBasicsWiFi::isConnected() const {
@@ -127,11 +127,15 @@ bool ESPBasicsWiFi::isPortalActive() const {
 void ESPBasicsWiFi::resetCredentials() {
   _ssid = "";
   _password = "";
+  _fallbackSsid = "";
+  _fallbackPassword = "";
   if (_storageReady) {
     _storage.remove("ssid");
     _storage.remove("pass");
   }
-  WiFi.disconnect(false);
+  _state = State::IDLE;
+  _lastRetryMs = millis();
+  WiFi.disconnect(true);
 }
 
 void ESPBasicsWiFi::setupPortalRoutes() {
@@ -165,7 +169,8 @@ void ESPBasicsWiFi::setupPortalRoutes() {
     String json = "{\"connected\":";
     json += isConnected() ? "true" : "false";
     json += ",\"ssid\":\"";
-    json += ESPBasicsWeb::escapeJson(_ssid);
+    const String& activeSsid = _ssid.length() ? _ssid : _fallbackSsid;
+    json += ESPBasicsWeb::escapeJson(activeSsid);
     json += "\",\"ip\":\"";
     json += isConnected() ? WiFi.localIP().toString() : WiFi.softAPIP().toString();
     json += "\",\"ap\":\"";
@@ -239,10 +244,14 @@ void ESPBasicsWiFi::startPortal() {
   WiFi.disconnect(false);
   WiFi.mode(WIFI_AP);
   const char* pw = _apPassword.length() >= 8 ? _apPassword.c_str() : nullptr;
-  WiFi.softAP(_apName.c_str(), pw);
+  if (!WiFi.softAP(_apName.c_str(), pw)) {
+    ESPBasicsLog::error("WiFi", "Failed to start SoftAP '%s'", _apName.c_str());
+  }
 
   _dns.setErrorReplyCode(DNSReplyCode::NoError);
-  _dns.start(53, "*", WiFi.softAPIP());
+  if (!_dns.start(53, "*", WiFi.softAPIP())) {
+    ESPBasicsLog::warn("WiFi", "DNS server failed to start");
+  }
 
   _server.reset(new ESPBasicsWebServer(80));
   setupPortalRoutes();
@@ -254,6 +263,7 @@ void ESPBasicsWiFi::startPortal() {
 }
 
 void ESPBasicsWiFi::stopPortal() {
+  _pendingSwitch = false;
   _dns.stop();
   if (_server) {
     _server->stop();
@@ -262,6 +272,7 @@ void ESPBasicsWiFi::stopPortal() {
   WiFi.softAPdisconnect(true);
   if (_state == State::PORTAL) {
     _state = State::IDLE;
+    _lastRetryMs = millis();
   }
 }
 

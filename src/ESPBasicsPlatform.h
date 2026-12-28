@@ -9,8 +9,12 @@
   #if __has_include(<soc/soc_caps.h>)
     #include <soc/soc_caps.h>
   #endif
-  #if defined(SOC_WIFI_SUPPORTED)
+  #if defined(CONFIG_IDF_TARGET_ESP32H2) || defined(CONFIG_IDF_TARGET_ESP32P4)
+    #define ESP_BASICS_HAS_WIFI 0
+  #elif defined(SOC_WIFI_SUPPORTED)
     #define ESP_BASICS_HAS_WIFI SOC_WIFI_SUPPORTED
+  #elif defined(CONFIG_SOC_WIFI_SUPPORTED)
+    #define ESP_BASICS_HAS_WIFI CONFIG_SOC_WIFI_SUPPORTED
   #else
     #define ESP_BASICS_HAS_WIFI 1
   #endif

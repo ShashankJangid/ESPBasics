@@ -7,6 +7,7 @@
 #ifndef ESPBASICS_MAX_TIMERS
   #define ESPBASICS_MAX_TIMERS 16
 #endif
+static_assert(ESPBASICS_MAX_TIMERS > 0 && ESPBASICS_MAX_TIMERS <= 127, "ESPBASICS_MAX_TIMERS must be 1..127");
 
 class ESPBasicsTimer {
 public:
