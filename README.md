@@ -1,5 +1,10 @@
 # ESPBasics
 
+[![Arduino Library Manager](https://www.ardu-badge.com/badge/ESPBasics.svg)](https://downloads.arduino.cc/libraries/logs/github.com/ShashankJangid/ESPBasics/)
+[![CI](https://github.com/ShashankJangid/ESPBasics/actions/workflows/ci.yml/badge.svg)](https://github.com/ShashankJangid/ESPBasics/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ShashankJangid/ESPBasics)](https://github.com/ShashankJangid/ESPBasics/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Zero-dependency modular utility suite for **ESP32** and **ESP8266** boards, built for the Arduino IDE Library Manager.
 
 Include `<ESPBasics.h>` for everything, or include only the modules you need to keep builds small.
