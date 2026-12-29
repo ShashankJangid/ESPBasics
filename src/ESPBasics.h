@@ -14,6 +14,7 @@
   #include "ESPBasicsWiFi.h"
   #include "ESPBasicsNTP.h"
   #include "ESPBasicsMDNS.h"
+  #include "ESPBasicsHTTP.h"
 #endif
 
 #endif
