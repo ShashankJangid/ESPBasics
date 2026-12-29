@@ -12,6 +12,7 @@
   #include "ESPBasicsWeb.h"
   #include "ESPBasicsOTA.h"
   #include "ESPBasicsWiFi.h"
+  #include "ESPBasicsNTP.h"
 #endif
 
 #endif
