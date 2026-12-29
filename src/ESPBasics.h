@@ -13,6 +13,7 @@
   #include "ESPBasicsOTA.h"
   #include "ESPBasicsWiFi.h"
   #include "ESPBasicsNTP.h"
+  #include "ESPBasicsMDNS.h"
 #endif
 
 #endif
