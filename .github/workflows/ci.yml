@@ -15,7 +15,7 @@ jobs:
         with:
           compliance: strict
           project-type: library
-          library-manager: submit
+          library-manager: update
 
   compile:
     runs-on: ubuntu-latest
