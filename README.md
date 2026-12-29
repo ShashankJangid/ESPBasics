@@ -17,6 +17,9 @@ Include `<ESPBasics.h>` for everything, or include only the modules you need to 
 | `ESPBasicsStorage.h` | `ESPBasicsStorage` | Persistent key-value config (`Preferences` on ESP32, `LittleFS` on ESP8266) |
 | `ESPBasicsOTA.h` | `ESPBasicsOTA` | `ArduinoOTA` wrapper + browser `/update` firmware upload route |
 | `ESPBasicsWeb.h` | `ESPBasicsWeb` | CORS headers, JSON/HTML escaping, query args, `/health` endpoint |
+| `ESPBasicsNTP.h` | `ESPBasicsNTP` | SNTP time sync with POSIX TZ / UTC offset and formatted time helpers |
+| `ESPBasicsMDNS.h` | `ESPBasicsMDNS` | `.local` mDNS responder with service & TXT record helpers |
+| `ESPBasicsHTTP.h` | `ESPBasicsHTTP` | Lightweight `http://` GET/POST JSON & form client with Bearer auth |
 | `ESPBasicsTimer.h` | `ESPBasicsTimer` | Rollover-safe `millis()` scheduler (`every`, `once`, `pause`, `resume`, `cancel`) |
 | `ESPBasicsGPIO.h` | `ESPBasicsButton`, `ESPBasicsLed` | Debounced button (click/double-click/long-press) and non-blocking LED blinker |
 | `ESPBasicsLog.h` | `ESPBasicsLog` | Leveled `Serial` logger (`ERROR`, `WARN`, `INFO`, `DEBUG`) with tag and timestamp |
